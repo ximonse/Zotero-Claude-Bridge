@@ -7,6 +7,18 @@ const BRIDGE_PREFIX = "/bridge";
 const registeredEndpoints = new Set();
 let tokenFilePath = null;
 
+function generateToken() {
+  if (Zotero.Utilities && Zotero.Utilities.randomString) {
+    return Zotero.Utilities.randomString(32);
+  }
+  const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let token = "";
+  for (let i = 0; i < 32; i += 1) {
+    token += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return token;
+}
+
 function jsonResponse(status, body) {
   return [status, "application/json", JSON.stringify(body)];
 }
@@ -23,19 +35,30 @@ function setRootPath(rootPath) {
 }
 
 async function getToken() {
-  const prefToken = Zotero.Prefs.get("extensions.zoteroBridge.token", true);
-  if (prefToken) {
-    return prefToken;
-  }
+  let prefToken = Zotero.Prefs.get("extensions.zoteroBridge.token", true);
   if (!tokenFilePath || !Zotero.File || !Zotero.File.getContentsAsync) {
-    return "";
+    if (!prefToken) {
+      prefToken = generateToken();
+      Zotero.Prefs.set("extensions.zoteroBridge.token", prefToken, true);
+      Zotero.debug(`Zotero Bridge: generated token ${prefToken}`);
+    }
+    return prefToken || "";
   }
   try {
     const content = await Zotero.File.getContentsAsync(tokenFilePath);
-    return String(content || "").trim();
+    const fileToken = String(content || "").trim();
+    if (fileToken) {
+      return fileToken;
+    }
   } catch (error) {
-    return "";
+    // ignore
   }
+  if (!prefToken) {
+    prefToken = generateToken();
+    Zotero.Prefs.set("extensions.zoteroBridge.token", prefToken, true);
+    Zotero.debug(`Zotero Bridge: generated token ${prefToken}`);
+  }
+  return prefToken || "";
 }
 
 async function ensureToken(request) {
