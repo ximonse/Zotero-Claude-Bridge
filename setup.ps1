@@ -3,7 +3,7 @@ param(
   [string]$ZoteroDataDir
 )
 
-$repo = Split-Path -Parent $PSScriptRoot
+$repo = $PSScriptRoot
 $pluginPath = Join-Path $repo 'zotero-plugin'
 $tokenFile = Join-Path $pluginPath 'token.txt'
 
