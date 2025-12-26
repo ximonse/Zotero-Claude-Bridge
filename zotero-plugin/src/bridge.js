@@ -61,13 +61,44 @@ async function getToken() {
   return prefToken || "";
 }
 
+function getHeaderToken(request) {
+  if (!request || !request.headers) {
+    return "";
+  }
+
+  const headers = request.headers;
+  const keys = ["x-zotero-bridge-token", "X-Zotero-Bridge-Token", "X-ZOTERO-BRIDGE-TOKEN"];
+
+  for (const key of keys) {
+    if (headers[key]) {
+      return headers[key];
+    }
+  }
+
+  if (typeof headers.get === "function") {
+    for (const key of keys) {
+      const value = headers.get(key);
+      if (value) {
+        return value;
+      }
+    }
+  }
+
+  return "";
+}
+
 async function ensureToken(request) {
-  const token = request.headers["x-zotero-bridge-token"];
-  if (!token) {
+  try {
+    const token = getHeaderToken(request);
+    if (!token) {
+      return false;
+    }
+    const expected = await getToken();
+    return Boolean(expected && token === expected);
+  } catch (error) {
+    Zotero.debug(`Zotero Bridge: token check failed (${error && error.message ? error.message : error})`);
     return false;
   }
-  const expected = await getToken();
-  return Boolean(expected && token === expected);
 }
 
 async function requireToken(request, send) {
@@ -307,10 +338,10 @@ function registerEndpoint(path, handler) {
     supportedMethods: ["GET"],
     supportedDataTypes: ["text"],
     async handle(request, data, send) {
-      if (!(await requireToken(request, send))) {
-        return;
-      }
       try {
+        if (!(await requireToken(request, send))) {
+          return;
+        }
         const result = await handler(request);
         send(...jsonResponse(200, result));
       } catch (error) {
