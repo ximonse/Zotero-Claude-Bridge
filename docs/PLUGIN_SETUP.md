@@ -7,6 +7,9 @@ Open Zotero and run this in Tools -> Developer -> Run JavaScript:
 Zotero.Prefs.set("extensions.zoteroBridge.token", "CHANGE_ME_TOKEN", true);
 ```
 
+Note: Paste only the line above in the Zotero console (no Markdown backticks).
+If you see `TypeError: "" is not a function`, you likely pasted backticks.
+
 ## 2) Create extension proxy file
 1. In Zotero: Preferences -> Advanced -> Files and Folders -> Show Data Directory.
 2. Open (or create) the `extensions` folder.
