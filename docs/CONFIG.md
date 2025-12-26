@@ -8,6 +8,7 @@
 - ZOTERO_LIBRARY_ID: User ID or group ID for Web API.
 - PDF_SEARCH_PYTHON: Python executable for local PDF search. Default: python
 - PDF_SEARCH_CLI: Path to pdf-search/search_cli.py (optional override).
+- ZOTERO_BRIDGE_TOKEN: Must match token.txt or Zotero pref (extensions.zoteroBridge.token).
 
 ## Notes
 - Local plugin is always preferred. Web API is used only when local Zotero is unavailable.

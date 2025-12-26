@@ -10,3 +10,4 @@ Local-first Zotero access for Claude via MCP.
 - docs/PLUGIN_SETUP.md
 - docs/SMOKE_TEST.md
 - pdf-search/README.md
+- setup.ps1

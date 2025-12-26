@@ -5,22 +5,50 @@
 
 const BRIDGE_PREFIX = "/bridge";
 const registeredEndpoints = new Set();
+let tokenFilePath = null;
 
 function jsonResponse(status, body) {
   return [status, "application/json", JSON.stringify(body)];
 }
 
-function getToken() {
-  return Zotero.Prefs.get("extensions.zoteroBridge.token", true);
+function setRootPath(rootPath) {
+  if (!rootPath) {
+    return;
+  }
+  let normalized = rootPath;
+  if (!normalized.endsWith("\\") && !normalized.endsWith("/")) {
+    normalized += "\\";
+  }
+  tokenFilePath = `${normalized}token.txt`;
 }
 
-function ensureToken(request) {
+async function getToken() {
+  const prefToken = Zotero.Prefs.get("extensions.zoteroBridge.token", true);
+  if (prefToken) {
+    return prefToken;
+  }
+  if (!tokenFilePath || !Zotero.File || !Zotero.File.getContentsAsync) {
+    return "";
+  }
+  try {
+    const content = await Zotero.File.getContentsAsync(tokenFilePath);
+    return String(content || "").trim();
+  } catch (error) {
+    return "";
+  }
+}
+
+async function ensureToken(request) {
   const token = request.headers["x-zotero-bridge-token"];
-  return Boolean(token && token === getToken());
+  if (!token) {
+    return false;
+  }
+  const expected = await getToken();
+  return Boolean(expected && token === expected);
 }
 
-function requireToken(request, send) {
-  if (!ensureToken(request)) {
+async function requireToken(request, send) {
+  if (!(await ensureToken(request))) {
     send(...jsonResponse(401, { error: "unauthorized" }));
     return false;
   }
@@ -256,7 +284,7 @@ function registerEndpoint(path, handler) {
     supportedMethods: ["GET"],
     supportedDataTypes: ["text"],
     async handle(request, data, send) {
-      if (!requireToken(request, send)) {
+      if (!(await requireToken(request, send))) {
         return;
       }
       try {
@@ -474,4 +502,4 @@ function unregisterBridge() {
   registeredEndpoints.clear();
 }
 
-var ZoteroBridge = { registerBridge, unregisterBridge };
+var ZoteroBridge = { registerBridge, unregisterBridge, setRootPath };
