@@ -20,8 +20,6 @@ $zipPath = [IO.Path]::ChangeExtension($OutputPath, ".zip")
 $distDir = Split-Path -Parent $OutputPath
 New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 
-$stagingDir = Join-Path $distDir 'xpi-staging'
-
 if (Test-Path $OutputPath) {
   Remove-Item -Force $OutputPath
 }
@@ -29,14 +27,6 @@ if (Test-Path $zipPath) {
   Remove-Item -Force $zipPath
 }
 
-if (Test-Path $stagingDir) {
-  Remove-Item -Recurse -Force $stagingDir
-}
-New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
-
-Copy-Item -Path (Join-Path $pluginPath '*') -Destination $stagingDir -Recurse -Exclude 'manifest.json'
-
-Compress-Archive -Path (Join-Path $stagingDir '*') -DestinationPath $zipPath
-Remove-Item -Recurse -Force $stagingDir
+Compress-Archive -Path (Join-Path $pluginPath '*') -DestinationPath $zipPath
 Move-Item -Force $zipPath $OutputPath
 Write-Host "XPI created: $OutputPath"
