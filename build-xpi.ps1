@@ -34,8 +34,9 @@ if (Test-Path $stagingDir) {
 }
 New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
 
-Copy-Item -Path (Join-Path $pluginPath 'install.rdf') -Destination $stagingDir
 Copy-Item -Path (Join-Path $pluginPath 'bootstrap.js') -Destination $stagingDir
+Copy-Item -Path (Join-Path $pluginPath 'manifest.json') -Destination $stagingDir
+Copy-Item -Path (Join-Path $pluginPath 'background.js') -Destination $stagingDir
 Copy-Item -Path (Join-Path $pluginPath 'README.md') -Destination $stagingDir
 Copy-Item -Path (Join-Path $pluginPath 'src') -Destination $stagingDir -Recurse
 
