@@ -1,0 +1,58 @@
+# MCP Setup (Claude Desktop + Soul Canvas)
+
+This guide assumes:
+- The Zotero plugin is installed and `/bridge/ping` works.
+- You already have a `ZOTERO_BRIDGE_TOKEN` that matches Zotero.
+
+---
+
+## A) Build the MCP server (one-time)
+PowerShell:
+```
+cd C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server
+npm install
+npm run build
+```
+
+This creates: `C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\index.js`
+
+---
+
+## B) Claude Desktop (Windows)
+Edit (create if missing):
+`C:\Users\ximon\AppData\Roaming\Claude\claude_desktop_config.json`
+
+Add this block (merge into existing JSON if needed):
+```
+{
+  "mcpServers": {
+    "zotero-bridge": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\ximon\\Kodprojekt\\zotero-bridge\\mcp-server\\dist\\index.js"
+      ],
+      "env": {
+        "ZOTERO_BRIDGE_TOKEN": "PASTE_TOKEN_HERE",
+        "ZOTERO_BRIDGE_URL": "http://127.0.0.1:23119/bridge"
+      }
+    }
+  }
+}
+```
+
+Restart Claude Desktop.
+
+Quick check (in Claude):
+Ask it to list tools or call `zotero_list_collections`.
+
+---
+
+## C) Soul Canvas (optional)
+Soul Canvas currently spawns a global `zotero-mcp` install. To use this repo instead,
+I can add an environment override like:
+
+```
+ZOTERO_MCP_PATH=C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\index.js
+```
+
+Tell me if you want me to wire that in now.
