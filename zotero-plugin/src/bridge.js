@@ -101,16 +101,23 @@ async function ensureToken(request) {
   }
 }
 
-async function requireToken(request, send) {
+async function requireToken(request) {
   if (!(await ensureToken(request))) {
-    send(...jsonResponse(401, { error: "unauthorized" }));
-    return false;
+    return jsonResponse(401, { error: "unauthorized" });
   }
-  return true;
+  return null;
 }
 
 function parseQuery(request) {
-  if (request.query && typeof request.query === "object") {
+  if (request && request.searchParams && typeof request.searchParams.entries === "function") {
+    const params = {};
+    for (const [key, value] of request.searchParams.entries()) {
+      params[key] = value;
+    }
+    return params;
+  }
+
+  if (request && request.query && typeof request.query === "object") {
     return request.query;
   }
 
@@ -334,22 +341,28 @@ function mapAttachment(item) {
 function registerEndpoint(path, handler) {
   const key = `${BRIDGE_PREFIX}${path}`;
   registeredEndpoints.add(key);
-  Zotero.Server.Endpoints[key] = {
+
+  function BridgeEndpoint() {}
+  BridgeEndpoint.prototype = {
     supportedMethods: ["GET"],
-    supportedDataTypes: ["text"],
-    async handle(request, data, send) {
+    supportedDataTypes: ["application/json"],
+    init: async function (request) {
+      const tokenError = await requireToken(request);
+      if (tokenError) {
+        return tokenError;
+      }
       try {
-        if (!(await requireToken(request, send))) {
-          return;
-        }
         const result = await handler(request);
-        send(...jsonResponse(200, result));
+        return jsonResponse(200, result);
       } catch (error) {
         const message = error && error.message ? error.message : "Unknown error";
-        send(...jsonResponse(500, { error: message }));
+        Zotero.debug(`Zotero Bridge: endpoint error (${message})`);
+        return jsonResponse(500, { error: message });
       }
     }
   };
+
+  Zotero.Server.Endpoints[key] = BridgeEndpoint;
 }
 
 async function listCollections(request) {
