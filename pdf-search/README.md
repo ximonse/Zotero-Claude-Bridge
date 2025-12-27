@@ -3,6 +3,10 @@
 This is a headless extraction/search module copied from the_pdf_extractor.
 It supports boolean, proximity, and citation search and can emit Zotero HTML.
 
+## Requirements
+- Python 3
+- `pip install pymupdf` (recommended) or `pip install pdfminer.six`
+
 ## CLI usage
 
 Boolean search:

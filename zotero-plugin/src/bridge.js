@@ -456,13 +456,16 @@ async function getItemChildren(request) {
     throw new Error("itemKey is required");
   }
 
-  const search = new Zotero.Search();
-  search.libraryID = libraryId;
-  search.addCondition("parentItem", "is", itemKey);
+  const parent = await getItemByKey(libraryId, itemKey);
+  if (!parent) {
+    throw new Error("item not found");
+  }
 
-  const itemIds = await search.search();
-  const items = await getItemsByIds(itemIds);
-  return items.map((item) => mapItem(item, libraryId)).filter(Boolean);
+  const noteIds = parent.getNotes ? parent.getNotes(false) : [];
+  const attachmentIds = parent.getAttachments ? parent.getAttachments(false) : [];
+  const childIds = [...noteIds, ...attachmentIds];
+  const items = await getItemsByIds(childIds);
+  return items.map((item) => mapItem(item, item.libraryID || libraryId)).filter(Boolean);
 }
 
 async function getNotes(request) {
@@ -472,12 +475,12 @@ async function getNotes(request) {
   if (!itemKey) {
     throw new Error("itemKey is required");
   }
-  const search = new Zotero.Search();
-  search.libraryID = libraryId;
-  search.addCondition("parentItem", "is", itemKey);
-  search.addCondition("itemType", "is", "note");
-  const itemIds = await search.search();
-  const items = await getItemsByIds(itemIds);
+  const parent = await getItemByKey(libraryId, itemKey);
+  if (!parent) {
+    throw new Error("item not found");
+  }
+  const noteIds = parent.getNotes ? parent.getNotes(false) : [];
+  const items = await getItemsByIds(noteIds);
   return items.map(mapNote).filter(Boolean);
 }
 
@@ -488,12 +491,26 @@ async function getAnnotations(request) {
   if (!itemKey) {
     throw new Error("itemKey is required");
   }
-  const search = new Zotero.Search();
-  search.libraryID = libraryId;
-  search.addCondition("parentItem", "is", itemKey);
-  search.addCondition("itemType", "is", "annotation");
-  const itemIds = await search.search();
-  const items = await getItemsByIds(itemIds);
+  const item = await getItemByKey(libraryId, itemKey);
+  if (!item) {
+    throw new Error("item not found");
+  }
+
+  let annotationIds = [];
+  if (item.getAnnotations && typeof item.getAnnotations === "function") {
+    annotationIds = item.getAnnotations(false) || [];
+  } else {
+    const attachmentIds = item.getAttachments ? item.getAttachments(false) : [];
+    const attachments = await getItemsByIds(attachmentIds);
+    for (const attachment of attachments) {
+      if (attachment.getAnnotations) {
+        const ids = attachment.getAnnotations(false) || [];
+        annotationIds.push(...ids);
+      }
+    }
+  }
+
+  const items = await getItemsByIds(annotationIds);
   return items.map(mapAnnotation).filter(Boolean);
 }
 

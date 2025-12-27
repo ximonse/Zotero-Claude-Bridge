@@ -2,3 +2,5 @@ dist/
 node_modules/
 zotero-plugin/token.txt
 *.xpi
+__pycache__/
+*.pyc
