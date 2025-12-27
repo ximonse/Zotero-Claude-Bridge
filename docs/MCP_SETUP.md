@@ -14,7 +14,7 @@ npm install
 npm run build
 ```
 
-This creates: `C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\index.js`
+This creates: `C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\mcp-server\src\index.js`
 
 ---
 
@@ -29,7 +29,7 @@ Add this block (merge into existing JSON if needed):
     "zotero-bridge": {
       "command": "node",
       "args": [
-        "C:\\Users\\ximon\\Kodprojekt\\zotero-bridge\\mcp-server\\dist\\index.js"
+        "C:\\Users\\ximon\\Kodprojekt\\zotero-bridge\\mcp-server\\dist\\mcp-server\\src\\index.js"
       ],
       "env": {
         "ZOTERO_BRIDGE_TOKEN": "PASTE_TOKEN_HERE",
@@ -52,7 +52,7 @@ Soul Canvas currently spawns a global `zotero-mcp` install. To use this repo ins
 I can add an environment override like:
 
 ```
-ZOTERO_MCP_PATH=C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\index.js
+ZOTERO_MCP_PATH=C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\mcp-server\src\index.js
 ```
 
 Tell me if you want me to wire that in now.

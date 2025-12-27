@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const defaultCliPath = path.resolve(__dirname, "..", "..", "pdf-search", "search_cli.py");
 
-export async function runPdfSearch(params: Record<string, unknown>): Promise<unknown> {
+export async function runPdfSearch(params: Record<string, unknown>): Promise<Record<string, unknown>> {
   const paths = params.paths as string[] | undefined;
   if (!paths || paths.length === 0) {
     throw new Error("paths is required for zotero_search_pdf_local");
@@ -42,16 +42,16 @@ export async function runPdfSearch(params: Record<string, unknown>): Promise<unk
   let stdout = "";
   let stderr = "";
 
-  child.stdout.on("data", (chunk) => {
+  child.stdout.on("data", (chunk: Buffer) => {
     stdout += chunk.toString();
   });
-  child.stderr.on("data", (chunk) => {
+  child.stderr.on("data", (chunk: Buffer) => {
     stderr += chunk.toString();
   });
 
   const exitCode: number = await new Promise((resolve, reject) => {
     child.on("error", reject);
-    child.on("close", (code) => resolve(code ?? 0));
+    child.on("close", (code: number | null) => resolve(code ?? 0));
   });
 
   if (exitCode !== 0) {
@@ -59,7 +59,7 @@ export async function runPdfSearch(params: Record<string, unknown>): Promise<unk
   }
 
   try {
-    return JSON.parse(stdout);
+    return JSON.parse(stdout) as Record<string, unknown>;
   } catch (error) {
     throw new Error(`Failed to parse pdf-search output: ${stdout.slice(0, 500)}`);
   }
