@@ -16,5 +16,6 @@ Tool names are stable and shared across Claude Desktop and soul-canvas.
 
 Notes:
 - zotero_search_pdf_local accepts either explicit paths or an itemKey (local plugin required).
+- zotero_get_attachments accepts download=true to try fetching missing attachment files.
 
 See shared/src/tools.ts for input schemas.

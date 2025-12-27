@@ -107,7 +107,8 @@ export async function handleToolCall(name: ToolName, args: Record<string, unknow
           }
           const attachments = await localClient.getAttachments({
             itemKey,
-            libraryID: searchArgs.libraryID
+            libraryID: searchArgs.libraryID,
+            download: true
           });
           const attachmentPaths = (attachments as ZoteroAttachment[])
             .map((attachment) => attachment.localPath)

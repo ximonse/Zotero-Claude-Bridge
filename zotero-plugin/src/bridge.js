@@ -313,10 +313,15 @@ function mapAnnotation(item) {
   };
 }
 
-function mapAttachment(item) {
+function isNonEmptyString(value) {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+async function resolveLocalPath(item, allowDownload) {
   if (!item) {
-    return null;
+    return undefined;
   }
+
   let localPath;
   try {
     if (item.getFilePath) {
@@ -325,6 +330,110 @@ function mapAttachment(item) {
   } catch (error) {
     localPath = undefined;
   }
+  if (isNonEmptyString(localPath)) {
+    return localPath;
+  }
+
+  const allowAsync = allowDownload || typeof item.getFilePath !== "function";
+  if (allowAsync) {
+    try {
+      if (item.getFilePathAsync) {
+        localPath = await item.getFilePathAsync();
+      }
+    } catch (error) {
+      localPath = undefined;
+    }
+    if (isNonEmptyString(localPath)) {
+      return localPath;
+    }
+
+    try {
+      if (Zotero.Attachments && typeof Zotero.Attachments.getFilePathAsync === "function") {
+        localPath = await Zotero.Attachments.getFilePathAsync(item);
+      }
+    } catch (error) {
+      localPath = undefined;
+    }
+    if (isNonEmptyString(localPath)) {
+      return localPath;
+    }
+  }
+
+  try {
+    if (Zotero.Attachments && typeof Zotero.Attachments.getFilePath === "function") {
+      localPath = Zotero.Attachments.getFilePath(item);
+    }
+  } catch (error) {
+    localPath = undefined;
+  }
+  if (isNonEmptyString(localPath)) {
+    return localPath;
+  }
+
+  try {
+    const rawPath = item.attachmentPath || (item.getField ? item.getField("path") : undefined);
+    if (isNonEmptyString(rawPath)) {
+      if (Zotero.Attachments && typeof Zotero.Attachments.resolveRelativePath === "function") {
+        localPath = Zotero.Attachments.resolveRelativePath(rawPath);
+      } else {
+        localPath = rawPath;
+      }
+    }
+  } catch (error) {
+    localPath = undefined;
+  }
+  if (isNonEmptyString(localPath)) {
+    return localPath;
+  }
+
+  if (!allowDownload) {
+    return undefined;
+  }
+
+  try {
+    if (Zotero.Sync && Zotero.Sync.Storage && Zotero.Sync.Storage.Local) {
+      const localStorage = Zotero.Sync.Storage.Local;
+      if (typeof localStorage.downloadFile === "function") {
+        await localStorage.downloadFile(item.id || item);
+      } else if (typeof localStorage.downloadFileAsync === "function") {
+        await localStorage.downloadFileAsync(item.id || item);
+      }
+    }
+  } catch (error) {
+    // ignore download errors, we'll just return undefined
+  }
+
+  try {
+    if (item.getFilePath) {
+      localPath = item.getFilePath();
+    }
+  } catch (error) {
+    localPath = undefined;
+  }
+  if (isNonEmptyString(localPath)) {
+    return localPath;
+  }
+
+  try {
+    if (item.getFilePathAsync) {
+      localPath = await item.getFilePathAsync();
+    }
+  } catch (error) {
+    localPath = undefined;
+  }
+  if (isNonEmptyString(localPath)) {
+    return localPath;
+  }
+
+  return undefined;
+}
+
+async function mapAttachment(item, options = {}) {
+  if (!item) {
+    return null;
+  }
+  const allowDownload = options && options.download === true;
+  const localPath = await resolveLocalPath(item, allowDownload);
 
   const getField = item.getField ? item.getField.bind(item) : () => undefined;
   return {
@@ -566,6 +675,8 @@ async function getAttachments(request) {
   const query = parseQuery(request);
   const libraryId = resolveLibraryId(query);
   const itemKey = query.itemKey;
+  const downloadFlag = String(query.download || "").toLowerCase();
+  const allowDownload = downloadFlag === "1" || downloadFlag === "true" || downloadFlag === "yes";
   if (!itemKey) {
     throw new Error("itemKey is required");
   }
@@ -580,7 +691,8 @@ async function getAttachments(request) {
 
   const attachmentIds = parent.getAttachments ? parent.getAttachments(false) : [];
   const items = await getItemsByIds(attachmentIds);
-  return items.map(mapAttachment).filter(Boolean);
+  const mapped = await Promise.all(items.map((item) => mapAttachment(item, { download: allowDownload })));
+  return mapped.filter(Boolean);
 }
 
 function registerBridge() {

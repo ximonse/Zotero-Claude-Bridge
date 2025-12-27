@@ -124,7 +124,8 @@ export const toolDefinitions: ToolDefinition[] = [
       type: "object",
       properties: {
         libraryID: { type: "string" },
-        itemKey: { type: "string" }
+        itemKey: { type: "string" },
+        download: { type: "boolean" }
       },
       required: ["itemKey"],
       additionalProperties: false

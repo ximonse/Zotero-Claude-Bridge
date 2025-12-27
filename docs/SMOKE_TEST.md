@@ -18,7 +18,7 @@ item.key;
 ## 3) Fetch attachments for that item
 ```powershell
 $itemKey = "PASTE_KEY"
-Invoke-WebRequest -Uri "http://127.0.0.1:23119/bridge/item/attachments?itemKey=$itemKey" -Headers @{"X-Zotero-Bridge-Token"=$token} | Select-Object -ExpandProperty Content
+Invoke-WebRequest -Uri "http://127.0.0.1:23119/bridge/item/attachments?itemKey=$itemKey&download=1" -Headers @{"X-Zotero-Bridge-Token"=$token} | Select-Object -ExpandProperty Content
 ```
 Look for `localPath` entries.
 

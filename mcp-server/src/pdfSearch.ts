@@ -38,7 +38,14 @@ export async function runPdfSearch(params: Record<string, unknown>): Promise<Rec
     args.push("--include-zotero-html");
   }
 
-  const child = spawn(pythonExe, args, { stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(pythonExe, args, {
+    stdio: ["ignore", "pipe", "pipe"],
+    env: {
+      ...process.env,
+      PYTHONUTF8: "1",
+      PYTHONIOENCODING: "utf-8"
+    }
+  });
   let stdout = "";
   let stderr = "";
 

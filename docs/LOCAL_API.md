@@ -42,10 +42,11 @@ Base path: /bridge
   - Response: ZoteroFulltext
 
 - GET /bridge/item/attachments
-  - Query: itemKey, libraryID?
+  - Query: itemKey, libraryID?, download?
   - Response: ZoteroAttachment[]
 
 ## Notes
 - The plugin maps Zotero JS API objects to shared DTOs in shared/src/types.ts.
 - Annotations are Zotero items with itemType=annotation.
 - Attachments should include localPath when available to enable local PDF search.
+- Use download=1 to attempt to fetch missing attachment files before returning localPath.
