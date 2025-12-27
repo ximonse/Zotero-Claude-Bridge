@@ -3,6 +3,7 @@
 var ZoteroBridge;
 
 function startup({ rootURI }) {
+  Services.console.logStringMessage("Zotero Bridge: startup");
   Services.scriptloader.loadSubScript(rootURI + "src/bridge.js", this);
   ZoteroBridge = this.ZoteroBridge;
   if (ZoteroBridge && ZoteroBridge.registerBridge) {
@@ -15,7 +16,31 @@ function startup({ rootURI }) {
         ZoteroBridge.setRootPath(rootPath);
       }
     } catch (error) {}
-    ZoteroBridge.registerBridge();
+
+    const register = () => {
+      try {
+        ZoteroBridge.registerBridge();
+        Services.console.logStringMessage("Zotero Bridge: endpoints registered");
+      } catch (error) {
+        Services.console.logStringMessage(
+          "Zotero Bridge: failed to register endpoints (" +
+            (error && error.message ? error.message : error) +
+            ")"
+        );
+      }
+    };
+
+    if (
+      typeof Zotero !== "undefined" &&
+      Zotero.initializationPromise &&
+      typeof Zotero.initializationPromise.then === "function"
+    ) {
+      Zotero.initializationPromise.then(register);
+    } else {
+      register();
+    }
+  } else {
+    Services.console.logStringMessage("Zotero Bridge: registerBridge not found");
   }
 }
 

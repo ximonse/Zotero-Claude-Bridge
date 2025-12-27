@@ -126,6 +126,8 @@ Set `ZOTERO_BRIDGE_TOKEN` to the token you chose (see step 4 above).
 - `404` on `/bridge/ping`: plugin not loaded. Restart Zotero, confirm Add-on is enabled, or re-install the XPI.
 - `401` on `/bridge/ping`: token mismatch. Re-run step 3 in Zotero and step 4 in PowerShell.
 - Parser errors in PowerShell: you pasted **Zotero JavaScript** into PowerShell. Use Tools -> Developer -> Run JavaScript.
+- Add-on install error “applications.zotero.update_url not provided” or “Invalid XPI”: rebuild the XPI from this repo (`.\build-xpi.ps1`) and reinstall the new `dist\zotero-bridge.xpi`.
+- Error “invalid filename … /src/bridge.js”: rebuild the XPI with the latest `build-xpi.ps1` and reinstall.
 
 ## Profile directory tip
 If you are unsure, run this in PowerShell to find the active profile:
