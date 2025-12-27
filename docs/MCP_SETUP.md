@@ -1,5 +1,7 @@
 # MCP Setup (Claude Desktop + Soul Canvas)
 
+Status: verified working (Zotero 7.0.30 + Claude Desktop 1.0.2339).
+
 This guide assumes:
 - The Zotero plugin is installed and `/bridge/ping` works.
 - You already have a `ZOTERO_BRIDGE_TOKEN` that matches Zotero.
@@ -22,12 +24,12 @@ This creates: `C:\Users\ximon\Kodprojekt\zotero-bridge\mcp-server\dist\mcp-serve
 Edit (create if missing):
 `C:\Users\ximon\AppData\Roaming\Claude\claude_desktop_config.json`
 
-Add this block (merge into existing JSON if needed):
+Add this block (merge into existing JSON if needed). Use the full Node path to avoid PATH issues:
 ```
 {
   "mcpServers": {
     "zotero-bridge": {
-      "command": "node",
+      "command": "C:\\Program Files\\nodejs\\node.exe",
       "args": [
         "C:\\Users\\ximon\\Kodprojekt\\zotero-bridge\\mcp-server\\dist\\mcp-server\\src\\index.js"
       ],
@@ -44,6 +46,8 @@ Restart Claude Desktop.
 
 Quick check (in Claude):
 Ask it to list tools or call `zotero_list_collections`.
+
+If Claude says "unauthorized", the token is mismatched. Update `ZOTERO_BRIDGE_TOKEN` and restart Claude.
 
 ---
 
