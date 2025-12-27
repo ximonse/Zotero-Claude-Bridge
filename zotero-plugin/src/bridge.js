@@ -461,9 +461,20 @@ async function getItemChildren(request) {
     throw new Error("item not found");
   }
 
+  if (parent.isNote && parent.isNote()) {
+    return [];
+  }
+
   const noteIds = parent.getNotes ? parent.getNotes(false) : [];
-  const attachmentIds = parent.getAttachments ? parent.getAttachments(false) : [];
-  const childIds = [...noteIds, ...attachmentIds];
+  let childIds = [...noteIds];
+
+  if (parent.isAttachment && parent.isAttachment()) {
+    const annotationIds = parent.getAnnotations ? parent.getAnnotations(false) : [];
+    childIds = childIds.concat(annotationIds);
+  } else {
+    const attachmentIds = parent.getAttachments ? parent.getAttachments(false) : [];
+    childIds = childIds.concat(attachmentIds);
+  }
   const items = await getItemsByIds(childIds);
   return items.map((item) => mapItem(item, item.libraryID || libraryId)).filter(Boolean);
 }
@@ -478,6 +489,9 @@ async function getNotes(request) {
   const parent = await getItemByKey(libraryId, itemKey);
   if (!parent) {
     throw new Error("item not found");
+  }
+  if (parent.isNote && parent.isNote()) {
+    return [];
   }
   const noteIds = parent.getNotes ? parent.getNotes(false) : [];
   const items = await getItemsByIds(noteIds);
@@ -560,8 +574,11 @@ async function getAttachments(request) {
   if (!parent) {
     throw new Error("item not found");
   }
+  if (parent.isAttachment && parent.isAttachment()) {
+    return [];
+  }
 
-  const attachmentIds = parent.getAttachments ? parent.getAttachments() : [];
+  const attachmentIds = parent.getAttachments ? parent.getAttachments(false) : [];
   const items = await getItemsByIds(attachmentIds);
   return items.map(mapAttachment).filter(Boolean);
 }
